@@ -1,0 +1,14 @@
+name: PathGravity
+main: pathgravity.PathGravityPlugin
+version: 1.0.0
+api-version: '26.4'
+description: Path-budget structural support. Player-built blocks fall when no support path to terrain remains.
+commands:
+  pathgravity:
+    description: PathGravity tools
+    usage: /pathgravity <inspect|view|reload|stats>
+    aliases: [pg]
+    permission: pathgravity.admin
+permissions:
+  pathgravity.admin:
+    default: op

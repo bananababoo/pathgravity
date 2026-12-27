@@ -1,0 +1,20 @@
+budget: 1000        # support held by terrain
+side: 250           # cost of passing support sideways
+up-ratio: 3         # entering a block from below costs side / up-ratio
+hang-ratio: 1       # entering a block from above costs side / hang-ratio
+k: 1                # density bonus: cost is divided by (1 + k * (solidFaces - 1))
+
+# arches / lateral transfer [0-1]
+clamp: 0.3          # sideways hop into a block is this much cheaper when the block continues on the far side (held from both sides)
+prop: 0.5           # sideways hop is this much cheaper when the block passing the support rests on something solid (props, arch legs)
+
+bubble-column-support: 650   # an upward bubble column holds the block above it like terrain
+ice-floor-support: 1         # frosted ice support
+crack-threshold: 60          # blocks with 0 < support <= this show crack progress to nearby players
+
+saplings:
+  cancel-bonemeal: true      # bone meal can't grow trees
+  growth-multiplier: 1.0     # chance a tree growth attempt is allowed (1.0 = always)
+
+worlds: []                   # active worlds, leave empty if you want all world active
+drop-items-when-landing-unsupported: true
