@@ -110,11 +110,17 @@ public final class SupportEngine {
 
     // ---- public edits ----
     /** A player block was placed at (x,y,z) (grid already shows it as solid). Also use to start tracking an existing block. */
-    public void placed(int x, int y, int z) {
-        long k = key(x, y, z); nodes.putIfAbsent(k, new Node());
-        Set<Long> r = new HashSet<>(); r.add(k);
-        for (int i = 0; i < 6; i++) { long n = nb(k, i); if (nodes.containsKey(n)) r.add(n); }
-        collapse(update(Collections.emptySet(), r));
+    public void placed(int x, int y, int z) { placedBatch(Collections.singletonList(key(x, y, z))); }
+
+    /**
+     * Several player blocks appeared at once. They are all registered first and evaluated together, so the order they are
+     * listed in cannot make one of them fall just because the block holding it up was processed later.
+     */
+    public void placedBatch(Collection<Long> ks) {
+        Set<Long> inval = new HashSet<>(), r = new HashSet<>();
+        for (long k : ks) { if (nodes.containsKey(k)) inval.add(k); nodes.put(k, new Node()); r.add(k); }   // fresh node: a stale value would be phantom support
+        for (long k : ks) for (int i = 0; i < 6; i++) { long n = nb(k, i); if (nodes.containsKey(n)) r.add(n); }
+        collapse(update(inval, r));      // inval: anything hanging off an old value at the same spot is recomputed too
     }
 
     /**
@@ -222,7 +228,9 @@ public final class SupportEngine {
             }
             if (fall.isEmpty() && stale.isEmpty()) return;
             for (long k : fall) onFall.fall(kx(k), ky(k), kz(k), nodes.get(k).s);
-            ArrayList<Long> gone = new ArrayList<>(fall); gone.addAll(stale);
+            ArrayList<Long> gone = new ArrayList<>(stale);
+            for (long k : fall) if (!solidKey(k)) gone.add(k);      // a drop that failed leaves the block standing: keep tracking it (never turn it into terrain)
+            if (gone.isEmpty()) return;
             touched = removeInternal(gone);
         }
     }
